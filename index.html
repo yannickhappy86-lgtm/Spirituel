@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Suivi Spirituel">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F6E56">
+<title>Suivi Spirituel — Yannick</title>
+<style>
+:root{
+  --teal:#1D9E75;--teal-dk:#0F6E56;
+  --gbg:#EAF3DE;--gtx:#27500A;--bbg:#E6F1FB;--btx:#0C447C;--abg:#FAEEDA;--atx:#633806;
+  --bg:#F4F3EF;--card:#FFFFFF;--bdr:rgba(0,0,0,0.08);
+  --t1:#1a1a18;--t2:#6b6b67;--t3:#a8a8a3;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141412;--card:#1f1f1c;--bdr:rgba(255,255,255,0.08);
+  --t1:#f0efea;--t2:#a8a8a3;--t3:#6b6b67;
+  --gbg:#173404;--gtx:#C0DD97;--bbg:#042C53;--btx:#B5D4F4;--abg:#412402;--atx:#FAC775;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;font-size:15px;line-height:1.5}
+body{display:flex;flex-direction:column;max-width:500px;margin:0 auto}
+
+.hdr{background:var(--teal-dk);color:#fff;padding:env(safe-area-inset-top,20px) 16px 14px;position:sticky;top:0;z-index:10}
+.hdr-inner{display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.hdr .sub{font-size:11px;opacity:.7;margin-top:2px}
+.chip{background:rgba(255,255,255,0.2);border-radius:20px;padding:5px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 12px 0}
+.met{background:var(--card);border-radius:10px;border:0.5px solid var(--bdr);padding:11px 13px}
+.met .v{font-size:24px;font-weight:700;color:var(--teal-dk);line-height:1}
+@media(prefers-color-scheme:dark){.met .v{color:var(--teal)}}
+.met .l{font-size:11px;color:var(--t2);margin-top:3px}
+
+.tabbar{display:flex;border-bottom:0.5px solid var(--bdr);padding:0 12px;margin-top:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tabbar::-webkit-scrollbar{display:none}
+.tb{flex-shrink:0;background:none;border:none;border-bottom:2.5px solid transparent;padding:10px 13px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;transition:color .15s}
+.tb.on{color:var(--teal-dk);border-bottom-color:var(--teal-dk)}
+@media(prefers-color-scheme:dark){.tb.on{color:var(--teal);border-bottom-color:var(--teal)}}
+
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;padding-bottom:calc(env(safe-area-inset-bottom,16px)+24px)}
+.pane{display:none}.pane.on{display:block}
+
+.card{background:var(--card);border-radius:14px;border:0.5px solid var(--bdr);padding:14px 15px;margin-bottom:11px}
+.slbl{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:8px;margin-top:2px}
+
+.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hero .inf{flex:1;min-width:0}
+.ti{font-size:15px;font-weight:600;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su{font-size:12px;color:var(--t2);margin-top:2px}
+.pbr{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:11px}
+.pfl{height:100%;background:var(--teal);border-radius:3px;transition:width .4s}
+.plbl{display:flex;justify-content:space-between;margin-top:4px}
+.plbl span{font-size:11px;color:var(--t3)}
+
+.btn{border:none;border-radius:22px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-width:110px;-webkit-appearance:none;appearance:none}
+.btn-t{background:var(--teal-dk);color:#fff}
+.btn-d{background:var(--gbg);color:var(--gtx)}
+
+.crow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:0.5px solid var(--bdr)}
+.crow:last-child{border-bottom:none}
+.cbox{width:26px;height:26px;min-width:26px;border-radius:7px;border:1.5px solid var(--bdr);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s,border .15s}
+.cbox.on{background:var(--teal-dk);border-color:var(--teal-dk)}
+.ri{flex:1;min-width:0}
+.rt{font-size:14px;color:var(--t1)}
+.rs2{font-size:11px;color:var(--t2);margin-top:2px}
+
+.bdg{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin-left:5px;vertical-align:middle}
+.bdg-b{background:var(--bbg);color:var(--btx)}
+.bdg-g{background:var(--gbg);color:var(--gtx)}
+.bdg-a{background:var(--abg);color:var(--atx)}
+
+.sdot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sc{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;border:0.5px solid var(--bdr)}
+.sl{font-size:9px;color:var(--t3)}
+.sc-done{background:var(--teal-dk);border-color:var(--teal-dk);color:#fff}
+.sc-miss{background:var(--bg);color:var(--t3)}
+.sc-today{background:var(--bg);border:2px solid var(--teal);color:var(--teal-dk)}
+
+.qti{font-size:14px;font-weight:600;color:var(--t1);margin-bottom:9px}
+.qi{padding:8px 0 8px 12px;border-left:2.5px solid var(--teal);margin-bottom:6px}
+.qi:last-child{margin-bottom:0}
+.qi p{font-size:13px;color:var(--t2);line-height:1.6}
+
+.strow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--bdr)}
+.strow:last-child{border-bottom:none}
+.stl{font-size:13px;color:var(--t2)}
+.stv{font-size:14px;font-weight:600;color:var(--t1)}
+
+.isec{margin-bottom:16px;padding-bottom:16px;border-bottom:0.5px solid var(--bdr)}
+.isec:last-child{margin:0;padding:0;border:none}
+ol{padding-left:20px;font-size:13px;color:var(--t2);line-height:2.2}
+ol li strong{color:var(--t1)}
+.note{font-size:12px;color:var(--t3);margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div>
+      <h1>Mon suivi spirituel</h1>
+      <div class="sub" id="hdr-date"></div>
+    </div>
+    <div class="chip" id="streak-chip">Serie : 0 j</div>
+  </div>
+</div>
+
+<div class="metrics">
+  <div class="met"><div class="v" id="m-b">0</div><div class="l">Lectures faites</div></div>
+  <div class="met"><div class="v" id="m-s">0</div><div class="l">Etudes faites</div></div>
+  <div class="met"><div class="v" id="m-pb">0%</div><div class="l">Progression Bible</div></div>
+  <div class="met"><div class="v" id="m-ps">0%</div><div class="l">Progression livre</div></div>
+</div>
+
+<div class="tabbar">
+  <button class="tb on" id="tb-bible">Bible</button>
+  <button class="tb" id="tb-study">Etude</button>
+  <button class="tb" id="tb-questions">Questions</button>
+  <button class="tb" id="tb-stats">Stats</button>
+  <button class="tb" id="tb-install">Infos</button>
+</div>
+
+<div class="content">
+  <div class="pane on" id="pane-bible">
+    <div class="card">
+      <div class="hero">
+        <div class="inf"><div class="ti" id="b-ref">Matthieu 24</div><div class="su">Lecture du jour</div></div>
+        <button class="btn btn-t" id="btn-b">Marquer lu</button>
+      </div>
+      <div class="pbr"><div class="pfl" id="b-prog" style="width:0%"></div></div>
+      <div class="plbl"><span id="b-lbl">0 / 236 chapitres</span><span>Mat.24 - Ap.22</span></div>
+    </div>
+    <div class="slbl">Cette semaine</div>
+    <div class="card" id="week-list"></div>
+  </div>
+
+  <div class="pane" id="pane-study">
+    <div class="card">
+      <div class="hero">
+        <div class="inf"><div class="ti" id="s-ref">Ch.1</div><div class="su">Mardi - 19h00 - ~1h</div></div>
+        <button class="btn btn-t" id="btn-s">Marquer fait</button>
+      </div>
+      <div class="pbr"><div class="pfl" id="s-prog" style="width:0%"></div></div>
+      <div class="plbl"><span id="s-lbl">0 / 37 seances</span><span>Fin dec. 2026</span></div>
+    </div>
+    <div class="slbl">Programme complet</div>
+    <div class="card" id="study-list"></div>
+  </div>
+
+  <div class="pane" id="pane-questions">
+    <div class="card">
+      <div class="qti">Sur Jehovah et Jesus</div>
+      <div class="qi"><p>Qu'est-ce que ce verset / cette histoire / ce personnage m'apprend sur Jehovah ?</p></div>
+      <div class="qi"><p>Qu'est-ce que cela m'apprend sur Jesus ?</p></div>
+    </div>
+    <div class="card">
+      <div class="qti">Imiter ou eviter</div>
+      <div class="qi"><p>Comment est-ce que je peux imiter l'exemple de ce personnage ?</p></div>
+      <div class="qi"><p>Comment est-ce que je peux eviter de faire comme ce personnage ?</p></div>
+    </div>
+    <div class="card">
+      <div class="qti">Mise en pratique</div>
+      <div class="qi"><p>Comment mettre ce conseil en pratique dans ma vie quotidienne ?</p></div>
+      <div class="qi"><p>En predication ?</p></div>
+      <div class="qi"><p>Dans ma famille ?</p></div>
+      <div class="qi"><p>Dans l'assemblee ?</p></div>
+    </div>
+    <div class="card">
+      <div class="qti">Qualite a manifester</div>
+      <div class="qi"><p>Est-ce que je manifeste cette belle qualite dans ma vie en ce moment ?</p></div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-stats">
+    <div class="slbl">Regularite - 7 derniers jours</div>
+    <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap" id="sdots"></div></div>
+    <div class="slbl">Resume</div>
+    <div class="card" id="stats-body"></div>
+  </div>
+
+  <div class="pane" id="pane-install">
+    <div class="card">
+      <div class="qti" style="margin-bottom:14px">Ajouter a l'ecran d'accueil</div>
+      <div class="isec">
+        <div class="bdg bdg-a" style="font-size:12px;padding:4px 10px;margin-bottom:10px;display:inline-block">iPhone / iPad - Safari</div>
+        <ol>
+          <li>Ouvre ce lien dans <strong>Safari</strong></li>
+          <li>Appuie sur l'icone <strong>Partager</strong> (bas de l'ecran)</li>
+          <li>Choisis <strong>"Sur l'ecran d'accueil"</strong></li>
+          <li>Confirme avec <strong>Ajouter</strong></li>
+        </ol>
+      </div>
+      <div class="isec">
+        <div class="bdg bdg-b" style="font-size:12px;padding:4px 10px;margin-bottom:10px;display:inline-block">Android - Chrome</div>
+        <ol>
+          <li>Ouvre ce lien dans <strong>Chrome</strong></li>
+          <li><strong>Menu 3 points</strong> en haut a droite</li>
+          <li>Appuie sur <strong>"Ajouter a l'ecran d'accueil"</strong></li>
+          <li>Confirme avec <strong>Ajouter</strong></li>
+        </ol>
+      </div>
+      <div class="isec">
+        <p class="note">Tes donnees sont sauvegardees dans le navigateur de cet appareil. Elles persistent tant que tu ne vides pas le cache.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var BOOKS=[
+  {n:"Matthieu",c:28,s:24},{n:"Marc",c:16,s:1},{n:"Luc",c:24,s:1},{n:"Jean",c:21,s:1},
+  {n:"Actes",c:28,s:1},{n:"Romains",c:16,s:1},{n:"1 Corinthiens",c:16,s:1},
+  {n:"2 Corinthiens",c:13,s:1},{n:"Galates",c:6,s:1},{n:"Ephesiens",c:6,s:1},
+  {n:"Philippiens",c:4,s:1},{n:"Colossiens",c:4,s:1},{n:"1 Thessaloniciens",c:5,s:1},
+  {n:"2 Thessaloniciens",c:3,s:1},{n:"1 Timothee",c:6,s:1},{n:"2 Timothee",c:4,s:1},
+  {n:"Tite",c:3,s:1},{n:"Philemon",c:1,s:1},{n:"Hebreux",c:13,s:1},{n:"Jacques",c:5,s:1},
+  {n:"1 Pierre",c:5,s:1},{n:"2 Pierre",c:3,s:1},{n:"1 Jean",c:5,s:1},{n:"2 Jean",c:1,s:1},
+  {n:"3 Jean",c:1,s:1},{n:"Jude",c:1,s:1},{n:"Apocalypse",c:22,s:1}
+];
+
+var SCHAPS=[
+  "Ch.1 - Les messages de Jehovah, hier et aujourd'hui",
+  "Ch.2 - Des prophetes dont les messages nous concernent",
+  "Ch.3 - Le jour de Jehovah : un theme capital",
+  "Ch.4 - Jehovah, le Dieu qui predit et qui accomplit",
+  "Ch.5 - Cherchez Jehovah en pratiquant le culte qu'il approuve",
+  "Ch.6 - Que la justice coule : un element essentiel",
+  "Ch.7 - Servez Jehovah en respectant ses normes elevees",
+  "Ch.8 - Qu'est-ce que Jehovah reclame de toi ?",
+  "Ch.9 - Traitez les autres comme Dieu le desire",
+  "Ch.10 - Faites votre part pour que votre vie de famille plaise a Dieu",
+  "Ch.11 - Jehovah veut que les humains obtiennent la vie ; et vous ?",
+  "Ch.12 - Continue a l'attendre",
+  "Ch.13 - Proclamez ceci parmi les nations",
+  "Ch.14 - Une benediction jusqu'a ce qu'il n'y ait plus de penurie"
+];
+
+var ALL=[];
+for(var i=0;i<BOOKS.length;i++){
+  var b=BOOKS[i];
+  for(var c=b.s;c<=b.c;c++) ALL.push(b.n+" "+c);
+}
+var TOTAL=ALL.length;
+
+var TOTAL_S=0;
+(function(){
+  var d=new Date(2026,3,21),e=new Date(2026,11,31);
+  while(d<=e){if(d.getDay()===2)TOTAL_S++;d.setDate(d.getDate()+1);}
+})();
+
+function pad(n){return n<10?'0'+n:''+n;}
+function dateStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+var TODAY=dateStr(new Date());
+
+function bibleIdx(ds){
+  var diff=Math.round((new Date(ds+'T12:00:00')-new Date('2026-04-21T12:00:00'))/86400000);
+  return Math.min(Math.max(0,diff),TOTAL-1);
+}
+function studyIdx(ds){
+  var s=new Date(2026,3,21),e=new Date(ds+'T12:00:00'),n=0,c=new Date(s);
+  while(c<=e){if(c.getDay()===2)n++;c.setDate(c.getDate()+1);}
+  return Math.max(0,n-1);
+}
+function getWeekDates(){
+  var t=new Date(),dow=t.getDay(),m=new Date(t);
+  m.setDate(t.getDate()-(dow===0?6:dow-1));
+  var o=[];
+  for(var i=0;i<7;i++){var d=new Date(m);d.setDate(m.getDate()+i);o.push(dateStr(d));}
+  return o;
+}
+function getLast7(){
+  var o=[];
+  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);o.push(dateStr(d));}
+  return o;
+}
+function fmtLong(s){
+  return new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function fmtShort(s){
+  return new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+}
+
+// Storage
+var ST={b:{},s:{}};
+function loadStorage(){
+  try{
+    var raw=localStorage.getItem('suivi_yannick_v4');
+    if(raw){var p=JSON.parse(raw);if(p&&p.b)ST.b=p.b;if(p&&p.s)ST.s=p.s;}
+  }catch(e){}
+}
+function saveStorage(){
+  try{localStorage.setItem('suivi_yannick_v4',JSON.stringify(ST));}catch(e){}
+}
+loadStorage();
+
+var CHK='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var DNAMES=['D','L','M','M','J','V','S'];
+
+function toggleB(key){ST.b[key]=!ST.b[key];saveStorage();render();}
+function toggleS(key){ST.s[key]=!ST.s[key];saveStorage();render();}
+
+function render(){
+  var bD=0,sD=0,k;
+  for(k in ST.b){if(ST.b[k])bD++;}
+  for(k in ST.s){if(ST.s[k])sD++;}
+  var bP=Math.round(bD/TOTAL*100);
+  var sP=Math.round(sD/TOTAL_S*100);
+
+  document.getElementById('hdr-date').textContent=fmtLong(TODAY);
+  document.getElementById('m-b').textContent=bD;
+  document.getElementById('m-s').textContent=sD;
+  document.getElementById('m-pb').textContent=bP+'%';
+  document.getElementById('m-ps').textContent=sP+'%';
+
+  // Bible today card
+  var tbi=bibleIdx(TODAY);
+  document.getElementById('b-ref').textContent=ALL[tbi]||'Termine !';
+  document.getElementById('b-prog').style.width=bP+'%';
+  document.getElementById('b-lbl').textContent=bD+' / '+TOTAL+' chapitres';
+  var bKey=TODAY+'_'+tbi, bDone=!!ST.b[bKey];
+  var btnB=document.getElementById('btn-b');
+  btnB.textContent=bDone?'Lu ✓':'Marquer lu';
+  btnB.className='btn '+(bDone?'btn-d':'btn-t');
+
+  // Week list
+  var wDates=getWeekDates(), wHtml='';
+  for(var i=0;i<wDates.length;i++){
+    var dt=wDates[i],idx=bibleIdx(dt),ref=ALL[idx];
+    if(!ref) continue;
+    var key=dt+'_'+idx, done=!!ST.b[key], isT=(dt===TODAY);
+    wHtml+='<div class="crow">'
+      +'<div class="cbox'+(done?' on':'')+'" data-bkey="'+key+'">'+(done?CHK:'')+'</div>'
+      +'<div class="ri">'
+        +'<div class="rt">'+ref+(isT?' <span class="bdg bdg-b">Auj.</span>':'')+'</div>'
+        +'<div class="rs2">'+fmtShort(dt)+'</div>'
+      +'</div>'
+    +'</div>';
+  }
+  document.getElementById('week-list').innerHTML=wHtml;
+
+  // Study today card
+  var tsi=studyIdx(TODAY);
+  document.getElementById('s-ref').textContent=SCHAPS[Math.min(tsi,SCHAPS.length-1)];
+  document.getElementById('s-prog').style.width=sP+'%';
+  document.getElementById('s-lbl').textContent=sD+' / '+TOTAL_S+' seances';
+  var sKey=TODAY+'_study', sDone=!!ST.s[sKey];
+  var btnS=document.getElementById('btn-s');
+  btnS.textContent=sDone?'Fait ✓':'Marquer fait';
+  btnS.className='btn '+(sDone?'btn-d':'btn-t');
+
+  // Study full list
+  var ci=0, slHtml='';
+  var cur=new Date(2026,3,21), endD=new Date(2026,11,31);
+  while(cur<=endD && ci<SCHAPS.length){
+    if(cur.getDay()===2){
+      var ds=dateStr(cur), k2=ds+'_study', d2=!!ST.s[k2], isTd=(ds===TODAY);
+      slHtml+='<div class="crow">'
+        +'<div class="cbox'+(d2?' on':'')+'" data-skey="'+k2+'">'+(d2?CHK:'')+'</div>'
+        +'<div class="ri">'
+          +'<div class="rt" style="white-space:normal;font-size:12px;line-height:1.4">'+SCHAPS[ci]+(isTd?' <span class="bdg bdg-b">Auj.</span>':'')+'</div>'
+          +'<div class="rs2">'+fmtShort(ds)+'</div>'
+        +'</div>'
+      +'</div>';
+      ci++;
+    }
+    cur.setDate(cur.getDate()+1);
+  }
+  document.getElementById('study-list').innerHTML=slHtml;
+
+  // Streak
+  var streak=0, cd=new Date(TODAY+'T12:00:00');
+  for(var i=0;i<400;i++){
+    var ds=dateStr(cd), ii=bibleIdx(ds);
+    if(ST.b[ds+'_'+ii]){streak++;cd.setDate(cd.getDate()-1);}else break;
+  }
+  document.getElementById('streak-chip').textContent='Serie : '+streak+' j';
+
+  // Streak dots
+  var l7=getLast7(), dHtml='';
+  for(var i=0;i<l7.length;i++){
+    var dt=l7[i], idx=bibleIdx(dt), done=!!ST.b[dt+'_'+idx], isT=(dt===TODAY);
+    var d=new Date(dt+'T12:00:00'), nm=DNAMES[d.getDay()];
+    var cls=done?'sc-done':(isT?'sc-today':'sc-miss');
+    dHtml+='<div class="sdot"><div class="sc '+cls+'">'+(done?CHK:nm)+'</div><div class="sl">'+fmtShort(dt)+'</div></div>';
+  }
+  document.getElementById('sdots').innerHTML=dHtml;
+
+  // Stats
+  document.getElementById('stats-body').innerHTML=
+    '<div class="strow"><span class="stl">Chapitres restants (Bible)</span><span class="stv">'+(TOTAL-bD)+'</span></div>'+
+    '<div class="strow"><span class="stl">Seances restantes (livre)</span><span class="stv">'+(TOTAL_S-sD)+'</span></div>'+
+    '<div class="strow"><span class="stl">Progression Bible</span><span class="stv">'+bP+'%</span></div>'+
+    '<div class="strow"><span class="stl">Progression etude</span><span class="stv">'+sP+'%</span></div>'+
+    '<div class="strow" style="border:none"><span class="stl">Serie en cours</span><span class="stv">'+streak+' jour'+(streak>1?'s':'')+'</span></div>';
+
+  // Bind dynamic checkboxes via event delegation
+  bindDynamic();
+}
+
+function bindDynamic(){
+  var wl=document.getElementById('week-list');
+  var sl=document.getElementById('study-list');
+  wl.onclick=function(e){
+    var box=e.target.closest('.cbox[data-bkey]');
+    if(box) toggleB(box.getAttribute('data-bkey'));
+  };
+  sl.onclick=function(e){
+    var box=e.target.closest('.cbox[data-skey]');
+    if(box) toggleS(box.getAttribute('data-skey'));
+  };
+}
+
+// Tab switching
+var TABS=['bible','study','questions','stats','install'];
+function showTab(name){
+  TABS.forEach(function(t){
+    document.getElementById('pane-'+t).className='pane'+(t===name?' on':'');
+    document.getElementById('tb-'+t).className='tb'+(t===name?' on':'');
+  });
+}
+TABS.forEach(function(t){
+  document.getElementById('tb-'+t).addEventListener('click',function(){showTab(t);});
+});
+
+// Main buttons
+document.getElementById('btn-b').addEventListener('click',function(){
+  var i=bibleIdx(TODAY);toggleB(TODAY+'_'+i);
+});
+document.getElementById('btn-s').addEventListener('click',function(){
+  toggleS(TODAY+'_study');
+});
+
+render();
+
+})();
+</script>
+</body>
+</html>
